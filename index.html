@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Foil · Card viewer</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <header>
+      <b
+        ><svg
+          viewBox="0 0 36 36"
+          style="width: 34px; height: 34px; stroke-width: 1.75"
+        >
+          <defs>
+            <linearGradient id="iris" x2="1" y2="1">
+              <stop stop-color="#ffb8ae" />
+              <stop offset=".32" stop-color="#faf6b9" />
+              <stop offset=".55" stop-color="#8fffea" />
+              <stop offset=".8" stop-color="#a8b6ff" />
+              <stop offset="1" stop-color="#ff96d8" />
+            </linearGradient>
+          </defs>
+          <g stroke="url(#iris)" transform="rotate(24 18 18)">
+            <rect x="10" y="5" width="17" height="25" rx="3" />
+            <path d="M6 9v19q0 5 5 5h11M2 15v12" />
+          </g></svg
+        >Foil</b
+      >
+      <div>
+        <button id="add">
+          <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></svg>Add image</button
+        ><button aria-label="Focus mode" title="Focus mode (F)" id="focusBtn">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="stage">
+        <button id="card" aria-label="Flip card">
+          <canvas id="view"></canvas>
+        </button>
+      </div>
+    </main>
+    <footer>
+      <small id="hint">Hover to tilt &nbsp; · &nbsp; Click to flip</small>
+      <nav>
+        <button class="sample" title="Orbit" aria-label="Orbit">
+          <img alt="" />
+        </button>
+        <button class="sample" title="Solstice" aria-label="Solstice">
+          <img alt="" />
+        </button>
+        <i></i>
+        <button id="finish" aria-expanded="false">
+          <span id="swatch"></span><span id="name">Rainbow</span
+          ><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" /></svg>
+        </button>
+        <i></i>
+        <button
+          id="tune"
+          title="Adjust foil"
+          aria-label="Adjust foil"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+            <circle cx="10" cy="7" r="2.4" />
+            <circle cx="15" cy="17" r="2.4" />
+          </svg>
+        </button>
+        <button id="flip" title="Flip card" aria-label="Flip">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2v20M8 5 2 8v8l6 3Zm8 0 6 3v8l-6 3Z" />
+          </svg>
+        </button>
+      </nav>
+    </footer>
+    <aside hidden>
+      <div class="head">
+        <strong id="title"></strong
+        ><button aria-label="Close" id="closeBtn">×</button>
+      </div>
+      <section id="patterns"></section>
+      <section id="adjust">
+        <div id="tabs">
+          <button id="foilTab" aria-pressed="true">Foil</button
+          ><button id="colorTab" aria-pressed="false">Color</button
+          ><button id="etchTab" aria-pressed="false">Etch</button>
+        </div>
+        <section id="etch" hidden>
+          <label class="row"
+            >Raised areas
+            <select id="region">
+              <option>Outlines</option>
+              <option>Border</option>
+              <option>Full card</option>
+              <option hidden>Custom mask</option>
+            </select></label
+          >
+          <label
+            >Etch shine <output></output
+            ><input type="range" id="relief" max="150"
+          /></label>
+          <label
+            >Ridge size <output></output
+            ><input type="range" id="pitch" min="45" max="220"
+          /></label>
+          <button class="wide" id="embossBtn">Load etch mask</button>
+          <small
+            >Use a black and white image. White adds ridges. Black leaves the
+            base finish alone.</small
+          >
+          <button class="wide" id="clearEtch">Reset etch</button>
+        </section>
+        <section id="grade" hidden>
+          <div class="row">
+            <strong>Rank palette</strong><output id="tierName"></output>
+          </div>
+          <div id="tiers"></div>
+          <button class="wide" id="sweep">Bronze → Challenger</button>
+          <label
+            >Hue <output></output
+            ><input type="range" id="hue" min="-180" max="180"
+          /></label>
+          <label
+            >Saturation <output></output
+            ><input type="range" id="saturation" max="200"
+          /></label>
+          <label
+            >Brightness <output></output
+            ><input type="range" id="brightness" min="40" max="160"
+          /></label>
+          <button class="wide" id="neutral">Reset color</button>
+        </section>
+        <section id="settings">
+          <label
+            >Foil strength <output></output
+            ><input type="range" id="power" max="150"
+          /></label>
+          <label
+            >Pattern size <output></output
+            ><input type="range" id="size" min="40" max="220"
+          /></label>
+          <label
+            >Glare <output></output><input type="range" id="gloss"
+          /></label>
+          <div class="row">
+            Spectrum
+            <div id="palette">
+              <input aria-label="First color" type="color" /><input
+                aria-label="Second color"
+                type="color"
+              /><input aria-label="Third color" type="color" />
+            </div>
+          </div>
+          <label class="row"
+            >Coverage
+            <select id="coverage">
+              <option>Auto</option>
+              <option>Full card</option>
+              <option>Light areas</option>
+              <option>Dark areas</option>
+              <option hidden>Custom mask</option>
+            </select></label
+          >
+          <button id="maskBtn">Load mask</button
+          ><small>White reveals foil. Black hides it.</small>
+          <button class="wide" id="reset">Reset finish</button>
+        </section>
+      </section>
+      <section id="art">
+        <button class="wide" id="front">Choose front image</button
+        ><button class="wide" id="back">Choose back image</button
+        ><small
+          >Drop an image on either side. Images stay in this tab and are cleared
+          on reload.</small
+        >
+      </section>
+    </aside>
+    <input hidden type="file" accept="image/*" id="file" />
+    <div role="status" id="status" hidden></div>
+    <script type="x-shader/x-fragment" id="frag">
+      #version 300 es
+      precision highp float;
+      in vec2 uv;
+      out vec4 result;
+      uniform sampler2D emboss;
+      uniform int region;
+      uniform float relief,pitch;
+      uniform sampler2D photo, stencil;
+      uniform vec2 tilt, crop;
+      uniform float strength, zoom, gloss;
+      uniform int kind, mode, cover;
+      uniform vec3 a,b,c,grade;
+      uniform vec3 ranks[9];
+      uniform int tier;
+      #define TAU 6.2831853
+      float sat(float x){return clamp(x,0.,1.);}
+      float hash(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
+      float wave(float x){return .5+.5*cos(TAU*x);}
+      float gauss(float x){return exp(-x*x);}
+      float line(float x,float w){return 1.-smoothstep(w,w+max(.0006,fwidth(x)),abs(x));}
+      vec3 spectrum(float t){
+       t=fract(t)*3.;
+       vec3 v=t<1.?mix(a,b,t):t<2.?mix(b,c,t-1.):mix(c,a,t-2.);
+       return 1.-pow(1.-v,vec3(1.62));
+      }
+      // A repeating engraved plate. Facets have different groove directions.
+      float plate(vec2 p){
+       vec2 q=p*vec2(6.,5.2);
+       q.x+=.5*floor(q.y);
+       vec2 f=fract(q)-.5;
+       f.y*=1.1547;
+       float d=max(abs(f.x),dot(abs(f),vec2(.5,.866)));
+       return d;
+      }
+      // Each tiny reflector has a fixed location and an individual response angle.
+      float flecks(vec2 q,vec2 t,bool star,float radius){
+       vec2 id=floor(q);
+       float r=hash(id);
+       vec2 d=abs(fract(q)-.24-.52*vec2(hash(id+93.),hash(id-14.)));
+       float size=radius*(.13+.87*pow(r,3.));
+       float shape=star?.70*pow(sqrt(d.x)+sqrt(d.y),2.):length(d);
+       float z=1.-smoothstep(size,size+max(.01,fwidth(q.x)),shape);
+       return z*(.12+1.6*pow(wave(hash(id+4.)+t.x*(.4+r)+t.y*hash(id+41.)),4.));
+      }
+      void main(){
+       vec2 u=uv, v=(u-.5)*vec2(1.,1.397);
+       vec2 img=.5+(u-.5)*crop;
+       vec2 art=img;
+       vec4 px=texture(photo,art);
+       vec3 color=px.rgb*px.a+vec3(.26)* (1.-px.a);
+       float edge=min(.5-abs(v.x),.6984-abs(v.y));
+
+       float l=dot(color,vec3(.25,.55,.20));
+       float mask=.15+.85*smoothstep(.08,.65,l);
+       float metal=0.;
+       if(kind<2){
+       mask=smoothstep(.09,.61,l);
+       metal=.85;
+       color*=.84;
+       }else if(kind==3){
+        // Guilloche reverse, built from interlocking lobes and fine rulings.
+        float d=length(v),ang=atan(v.y,v.x);
+        float outer=d+.037*cos(12.*ang)+.022*cos(24.*ang);
+        float rosette=line(sin(outer*247.+1.4*sin(24.*ang)),.085)*(1.-smoothstep(.30,.41,d))*smoothstep(.09,.19,d);
+        float weave=pow(wave(19.*d+.48*sin(16.*ang)),8.)*pow(wave(34.*d-.3*sin(8.*ang)),2.);
+        float border=line(edge-.032,.0016)+line(edge-.046,.0006)+line(edge-.063,.001);
+        vec2 w=abs(v);float gem=line(length(w-vec2(.438,.638))-.017,.002);
+        float star=1.-smoothstep(.117,.12,sqrt(w.x*w.y)*2.+w.x+w.y);
+        float loop=line(d-.153,.002)+line(d-.162,.001)+line(d-.426,.0015);
+        float hatch=wave((v.y+v.x)*85.)*wave((v.y-v.x)*85.);
+        mask=sat(border+loop+gem+star+rosette*.68+weave*.7+.13*hatch);
+        color=mix(vec3(.023,.029,.055),vec3(.82,.84,.93),mask);
+        metal=1.;
+       }else if(kind==4){mask=1.;metal=1.;color=vec3(.55);v*=vec2(.7,.27);}
+       if(cover==1)mask=1.;
+       if(cover==2)mask=smoothstep(.23,.82,l);
+       if(cover==3)mask=1.-smoothstep(.17,.68,l);
+       if(cover==4){vec4 m=texture(stencil,kind<2?u:img);mask=m.r*m.a;}
+       vec2 p=v/zoom, t=tilt;
+       vec2 h=v-vec2(.64,.76)*t;
+       float phase=(.52*v.x-.68*v.y)/(mode==0?zoom:1.)+.43*t.x+.37*t.y+.042*sin(v.y*5.+t.x*3.);
+       float band=dot(h,vec2(.89,.48))+.13;
+       float beam=gauss(band*2.35);
+       float gain=.22+.74*beam;
+       float glint=0., ridge=0.;
+       float noise=hash(floor(v*1050.));
+       if(mode==1){
+        float d=plate(p+vec2(.092,.12));
+        float dir=dot(normalize(vec2(dFdx(d),dFdy(d))+1e-7),normalize(vec2(.55,-.32)+t));
+        float grooves=wave(d*17.)*(1.-smoothstep(.37,.86,fwidth(d)*17.));
+        phase+=dir*.135+d*.11;
+        ridge=(grooves-.42)*.28;
+        gain=(.42+.52*beam+.17*dir)*(.63+.55*grooves);
+        glint=.38*pow(abs(dir),10.)*grooves;
+       }else if(mode==2||mode==3){
+        bool star=mode==3;
+        glint=flecks(p*12.,t,star,.31)+flecks(p*27.+3.,t,star,.27)+flecks(p*63.-6.,t,false,.14);
+        gain=.13+.21*beam+.92*glint;
+       }else if(mode==4){
+        vec2 q=vec2(p.x*8.,p.y*9.24);q.x+=q.y*.5;
+        vec2 id=floor(q);float tri=step(1.,fract(q.x)+fract(q.y));float r=hash(id+tri*71.);
+        phase+=r*.45;gain=.18+.82*pow(wave(r+t.x*.5+t.y*(r-.6)+.2*p.x),2.);
+        glint=.24*pow(gain,6.);
+       }else if(mode==5){
+        vec2 q=floor(p*245.);
+        float r=hash(q);glint=pow(wave(r+t.x*hash(q-6.)+t.y*hash(q+3.)),9.)*.92;
+        phase+=.24*(r-.5);gain=.2+.46*beam+.69*glint;
+       }else if(mode==6){
+        float col=floor(p.x*40.);
+        float rays=pow(wave(hash(vec2(col,3.))*.55+.67*h.x+t.y*.25),5.);
+        gain=.19+.77*rays+.18*beam;phase=.6*v.y+.47*t.x+.23*t.y+.05*rays;
+        glint=.35*rays*pow(wave(p.x*40.),9.);
+       }else if(mode==7){
+        float q=sin(11.*p.x+4.*sin(5.*p.y))+sin(12.*p.y-3.*cos(5.*p.x));
+        phase+=.13*q;gain=.18+.61*beam+.27*wave(q*.8+t.x);glint=.26*pow(wave(q*.85+t.y),10.);
+       }
+       vec3 tint=spectrum(phase+.54);
+       if(tier>=0){
+        float pos=clamp(.5+.48*v.x+.44*v.y-.24*t.x+.12*t.y,0.,1.)*8.;
+        int idx=min(int(pos),7);
+        vec3 base=tier==9?mix(ranks[idx],ranks[idx+1],fract(pos)):ranks[clamp(tier,0,8)];
+        float flash=wave(phase+.15);
+        tint=mix(base*(.48+.52*flash),vec3(1.),.38*pow(flash,5.));
+        gain=.32+.85*gain;
+       }
+       gain*=1.+.12*(noise-.5);
+       float amount=sat(strength*mask*gain);
+       vec3 foil=mix(color*(.28+1.1*tint),tint*(.21+1.09*color),metal*.8);
+       vec3 lit=mix(color,foil,amount)+mask*strength*(ridge+.40*glint*(.38+tint));
+       float light=.17*gauss(length(h+vec2(.19,.23))*3.6)+.085*gauss((band-.18)*8.)+.055*beam;
+       lit+=gloss*light*(.28+.72*mask)+.019*(noise-.5);
+       // A second print pass uses its own stencil, independent of the foil.
+       if(relief>0.){
+        vec2 stepX=vec2(.0026,0.),stepY=vec2(0.,.0019);
+        vec3 gx=texture(photo,art+stepX).rgb-texture(photo,art-stepX).rgb;
+        vec3 gy=texture(photo,art+stepY).rgb-texture(photo,art-stepY).rgb;
+        float outline=smoothstep(.06,.46,length(gx)+length(gy));
+        if(kind==3)outline=smoothstep(.045,.34,fwidth(mask));
+        vec4 custom=texture(emboss,kind<2||kind==3?u:img);
+        float zone=region==0?outline:region==1?1.-smoothstep(.039,.041,edge):region==2?1.:custom.a*custom.r;
+        // Bent parallel ridges have a bright and a dark flank. Tilting moves the highlight.
+        vec2 pos=v/pitch;
+        float field=pos.x*.58+pos.y*.66+.054*sin(10.*pos.y+sin(pos.x*13.))+.035*sin(14.*pos.x);
+        vec2 normal=normalize(vec2(dFdx(field),dFdy(field))+1e-7);
+        float direction=dot(normal,t+vec2(.24,-.25));
+        float groove=field*126.;
+        float aa=1.-smoothstep(.36,.82,fwidth(groove));
+        float facing=sin(TAU*groove+2.8*direction)*aa;
+        float glossLine=pow(sat(.5+.5*facing),3.);
+        float spec=pow(wave(.42*direction+.31*v.x-.26*v.y),3.);
+        vec3 shine=mix(tint,vec3(1.),.42);
+        lit+=zone*relief*(shine*(.17+.63*glossLine+.29*spec)*(.44+.78*spec)-lit*(.23-.19*facing));
+       }
+       // Rotate chroma around the gray axis while keeping the luminance independent.
+       if(grade.x!=0.||grade.y!=1.||grade.z!=1.){
+        vec3 axis=normalize(vec3(1.));
+        vec3 weights=vec3(.2126,.7152,.0722);
+        float lum=dot(weights,lit);
+        vec3 rotated=lit*cos(grade.x)+cross(axis,lit)*sin(grade.x);
+        lit=grade.z*(lum+grade.y*(rotated-dot(weights,rotated)));
+       }
+       result=vec4(lit,1.);
+      }
+    </script>
+    <script src="prints.js"></script>
+    <script src="viewer.js"></script>
+  </body>
+</html>
