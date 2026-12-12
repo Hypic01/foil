@@ -104,6 +104,38 @@ async function test(name) {
     await page.waitForFunction(
       () => document.querySelector("#card").ariaPressed === "true",
     );
+    await click("share");
+    const downloaded = page.waitForEvent("download", { timeout: 5000 });
+    await click("saveCard");
+    const file = await downloaded;
+    assert.equal(file.suggestedFilename(), "Foil-card.html");
+    const recipient = await browser.newPage({ reducedMotion: "reduce" });
+    await recipient.context().setOffline(true);
+    const fs = require("node:fs");
+    const tmp = fs.mkdtempSync(
+      require("node:path").join(require("node:os").tmpdir(), "foil-"),
+    );
+    const saved = resolve(tmp, "card.html");
+    try {
+      await file.saveAs(saved);
+      await recipient.goto(pathToFileURL(saved).href);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    await recipient.waitForSelector("#status", {
+      state: "hidden",
+      timeout: 5000,
+    });
+    assert.equal(
+      await recipient.locator("#card").getAttribute("aria-pressed"),
+      "true",
+    );
+    await recipient.locator("#card").click();
+    assert.equal(
+      await recipient.locator("#card").getAttribute("aria-pressed"),
+      "false",
+    );
+    await recipient.close();
     assert.deepEqual(errors, []);
     console.log(name, "passed");
   } finally {

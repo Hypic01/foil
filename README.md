@@ -12,6 +12,12 @@ Hover or drag a finger to tilt. Click or tap the card to flip. Use the left and 
 
 Choose **Add image** to set either side, or drop a picture onto the visible side. A 63:88 portrait crop works best. Images and settings live in the current tab and disappear on reload. The viewer never sends them to a server.
 
+## Share a card
+
+Choose **Share → Download interactive card** beside Add image. Send the HTML file as an attachment. Open it in a WebGL 2 browser to tilt and flip offline. The file opens on the side you were viewing. No hosting or account is required.
+
+Anyone with the file can extract the full images, including areas outside the crop, and the active masks. Crop or redact private content before importing. Share only artwork you have permission to distribute. Only open HTML from people you trust.
+
 ## Make a two-layer finish
 
 1. Open the pattern menu. Choose Rainbow, Etched, Cosmos, Starfoil, Prism, Glitter, Vertical or Oil slick.

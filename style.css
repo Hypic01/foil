@@ -553,3 +553,38 @@ option {
     margin-bottom: 0;
   }
 }
+
+#share {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 500;
+}
+#share:hover {
+  opacity: 0.87;
+}
+.focus #share {
+  visibility: hidden;
+}
+@media (max-width: 460px) {
+  header div {
+    gap: 4px;
+  }
+  #share,
+  #add {
+    font-size: 13px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  #share svg {
+    width: 17px;
+  }
+}
+@media (max-width: 364px) {
+  #share svg,
+  #add svg {
+    display: none;
+  }
+}

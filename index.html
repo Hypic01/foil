@@ -31,6 +31,15 @@
       <div>
         <button id="add">
           <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></svg>Add image</button
+        ><button
+          id="share"
+          title="Share card"
+          aria-label="Share card"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2" /></svg
+          >Share</button
         ><button aria-label="Focus mode" title="Focus mode (F)" id="focusBtn">
           <svg viewBox="0 0 24 24">
             <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
@@ -178,6 +187,17 @@
         ><small
           >Drop an image on either side. Images stay in this tab and are cleared
           on reload.</small
+        >
+      </section>
+      <section id="send" hidden>
+        <small
+          >Save both sides of this card with live tilt, flip and foil. No upload
+          required.</small
+        ><button class="wide" id="saveCard">Download interactive card</button
+        ><small role="status" id="saveResult" style="display: block"></small
+        ><small id="saveInfo"
+          >The file includes full images, even parts outside the crop, and any
+          active masks. Anyone with the file can extract them.</small
         >
       </section>
     </aside>
